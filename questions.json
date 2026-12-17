@@ -1,0 +1,183 @@
+[
+ {
+  "id": 1,
+  "level": "easy",
+  "question": "How many customers are there?",
+  "sql": "SELECT count(*) FROM customers"
+ },
+ {
+  "id": 2,
+  "level": "easy",
+  "question": "How many products are in the Toys category?",
+  "sql": "SELECT count(*) FROM products WHERE category='Toys'"
+ },
+ {
+  "id": 3,
+  "level": "easy",
+  "question": "What is the name and price of the most expensive product?",
+  "sql": "SELECT name, price FROM products ORDER BY price DESC LIMIT 1"
+ },
+ {
+  "id": 4,
+  "level": "easy",
+  "question": "List the names of all customers in Pune.",
+  "sql": "SELECT name FROM customers WHERE city='Pune'"
+ },
+ {
+  "id": 5,
+  "level": "easy",
+  "question": "How many orders were cancelled?",
+  "sql": "SELECT count(*) FROM orders WHERE status='cancelled'"
+ },
+ {
+  "id": 6,
+  "level": "easy",
+  "question": "What is the average product price?",
+  "sql": "SELECT avg(price) FROM products"
+ },
+ {
+  "id": 7,
+  "level": "easy",
+  "question": "How many customers are there in each city? Show city and count.",
+  "sql": "SELECT city, count(*) FROM customers GROUP BY city"
+ },
+ {
+  "id": 8,
+  "level": "easy",
+  "question": "Which products have fewer than 10 units in stock? Show name and stock.",
+  "sql": "SELECT name, stock FROM products WHERE stock<10"
+ },
+ {
+  "id": 9,
+  "level": "easy",
+  "question": "How many orders were placed in March 2025?",
+  "sql": "SELECT count(*) FROM orders WHERE order_date LIKE '2025-03%'"
+ },
+ {
+  "id": 10,
+  "level": "easy",
+  "question": "How many business customers signed up in the second half of 2024?",
+  "sql": "SELECT count(*) FROM customers WHERE segment='business' AND signup_date>='2024-07-01' AND signup_date<'2025-01-01'"
+ },
+ {
+  "id": 11,
+  "level": "medium",
+  "question": "What was the total revenue in 2025?",
+  "sql": "SELECT sum(oi.quantity*oi.unit_price) FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status<>'cancelled' AND o.order_date LIKE '2025%'"
+ },
+ {
+  "id": 12,
+  "level": "medium",
+  "question": "What is the revenue for each product category? Show category and revenue.",
+  "sql": "SELECT p.category,sum(oi.quantity*oi.unit_price) FROM order_items oi JOIN orders o ON o.id=oi.order_id JOIN products p ON p.id=oi.product_id WHERE o.status<>'cancelled' GROUP BY 1"
+ },
+ {
+  "id": 13,
+  "level": "medium",
+  "question": "Who are the top 5 customers by revenue? Show name and revenue, highest first.",
+  "sql": "SELECT c.name,sum(oi.quantity*oi.unit_price) r FROM order_items oi JOIN orders o ON o.id=oi.order_id JOIN customers c ON c.id=o.customer_id WHERE o.status<>'cancelled' GROUP BY c.id ORDER BY r DESC LIMIT 5",
+  "ordered": true
+ },
+ {
+  "id": 14,
+  "level": "medium",
+  "question": "Which customers have never placed an order? Show their names.",
+  "sql": "SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)"
+ },
+ {
+  "id": 15,
+  "level": "medium",
+  "question": "Which products have never been ordered? Show their names.",
+  "sql": "SELECT name FROM products WHERE id NOT IN (SELECT product_id FROM order_items)"
+ },
+ {
+  "id": 16,
+  "level": "medium",
+  "question": "How many orders were placed in each month of 2025? Show month as YYYY-MM and the count.",
+  "sql": "SELECT substr(order_date,1,7),count(*) FROM orders WHERE order_date LIKE '2025%' GROUP BY 1"
+ },
+ {
+  "id": 17,
+  "level": "medium",
+  "question": "What is the average rating of each product that has at least 10 reviews? Show product name and average rating.",
+  "sql": "SELECT p.name,avg(r.rating) FROM reviews r JOIN products p ON p.id=r.product_id GROUP BY p.id HAVING count(*)>=10"
+ },
+ {
+  "id": 18,
+  "level": "medium",
+  "question": "What percentage of all orders were cancelled?",
+  "sql": "SELECT 100.0*sum(status='cancelled')/count(*) FROM orders"
+ },
+ {
+  "id": 19,
+  "level": "medium",
+  "question": "Which city generated the most revenue? Show city and revenue.",
+  "sql": "SELECT c.city,sum(oi.quantity*oi.unit_price) r FROM order_items oi JOIN orders o ON o.id=oi.order_id JOIN customers c ON c.id=o.customer_id WHERE o.status<>'cancelled' GROUP BY 1 ORDER BY r DESC LIMIT 1"
+ },
+ {
+  "id": 20,
+  "level": "medium",
+  "question": "Which product sold the most units? Show its name and units sold.",
+  "sql": "SELECT p.name,sum(oi.quantity) u FROM order_items oi JOIN orders o ON o.id=oi.order_id JOIN products p ON p.id=oi.product_id WHERE o.status<>'cancelled' GROUP BY p.id ORDER BY u DESC LIMIT 1"
+ },
+ {
+  "id": 21,
+  "level": "hard",
+  "question": "What is the average order value, meaning average revenue per non-cancelled order?",
+  "sql": "SELECT avg(t) FROM (SELECT sum(oi.quantity*oi.unit_price) t FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status<>'cancelled' GROUP BY o.id)"
+ },
+ {
+  "id": 22,
+  "level": "hard",
+  "question": "For each category, which product has the highest revenue? Show category, product name and revenue.",
+  "sql": "SELECT category,name,r FROM (SELECT p.category,p.name,sum(oi.quantity*oi.unit_price) r,rank() OVER (PARTITION BY p.category ORDER BY sum(oi.quantity*oi.unit_price) DESC) k FROM order_items oi JOIN orders o ON o.id=oi.order_id JOIN products p ON p.id=oi.product_id WHERE o.status<>'cancelled' GROUP BY p.id) WHERE k=1"
+ },
+ {
+  "id": 23,
+  "level": "hard",
+  "question": "Show each month of 2025 as YYYY-MM with its revenue and the running total of revenue up to and including that month.",
+  "sql": "SELECT m,r,sum(r) OVER (ORDER BY m) FROM (SELECT substr(o.order_date,1,7) m,sum(oi.quantity*oi.unit_price) r FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status<>'cancelled' AND o.order_date LIKE '2025%' GROUP BY 1)"
+ },
+ {
+  "id": 24,
+  "level": "hard",
+  "question": "Which customers bought products from all four categories, ignoring cancelled orders? Show their names.",
+  "sql": "SELECT c.name FROM order_items oi JOIN orders o ON o.id=oi.order_id JOIN products p ON p.id=oi.product_id JOIN customers c ON c.id=o.customer_id WHERE o.status<>'cancelled' GROUP BY c.id HAVING count(DISTINCT p.category)=4"
+ },
+ {
+  "id": 25,
+  "level": "hard",
+  "question": "How many customers placed orders in both January 2025 and February 2025?",
+  "sql": "SELECT count(*) FROM (SELECT customer_id FROM orders WHERE order_date LIKE '2025-01%' INTERSECT SELECT customer_id FROM orders WHERE order_date LIKE '2025-02%')"
+ },
+ {
+  "id": 26,
+  "level": "hard",
+  "question": "Which month of 2025 had the largest revenue increase over the previous month? Show the month as YYYY-MM and the increase.",
+  "sql": "SELECT m,d FROM (SELECT m,r-lag(r) OVER (ORDER BY m) d FROM (SELECT substr(o.order_date,1,7) m,sum(oi.quantity*oi.unit_price) r FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status<>'cancelled' AND o.order_date LIKE '2025%' GROUP BY 1)) WHERE d IS NOT NULL ORDER BY d DESC LIMIT 1"
+ },
+ {
+  "id": 27,
+  "level": "hard",
+  "question": "How much money was given away in discounts, comparing the price paid with the current list price, excluding cancelled orders?",
+  "sql": "SELECT sum(oi.quantity*(p.price-oi.unit_price)) FROM order_items oi JOIN orders o ON o.id=oi.order_id JOIN products p ON p.id=oi.product_id WHERE o.status<>'cancelled'"
+ },
+ {
+  "id": 28,
+  "level": "hard",
+  "question": "How many reviews were written by customers who had ordered the reviewed product, in a non-cancelled order, on or before the review date?",
+  "sql": "SELECT count(*) FROM reviews r WHERE EXISTS (SELECT 1 FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.customer_id=r.customer_id AND oi.product_id=r.product_id AND o.order_date<=r.review_date AND o.status<>'cancelled')"
+ },
+ {
+  "id": 29,
+  "level": "hard",
+  "question": "Which customers have revenue above the average revenue per customer, counting only customers with at least one non-cancelled order? Show name and revenue.",
+  "sql": "WITH t AS (SELECT c.name,sum(oi.quantity*oi.unit_price) r FROM order_items oi JOIN orders o ON o.id=oi.order_id JOIN customers c ON c.id=o.customer_id WHERE o.status<>'cancelled' GROUP BY c.id) SELECT name,r FROM t WHERE r>(SELECT avg(r) FROM t)"
+ },
+ {
+  "id": 30,
+  "level": "hard",
+  "question": "Which pair of different products appears together in the most orders, including cancelled ones? Show both product names and the number of orders.",
+  "sql": "SELECT a.name,b.name,count(*) n FROM order_items x JOIN order_items y ON x.order_id=y.order_id AND x.product_id<y.product_id JOIN products a ON a.id=x.product_id JOIN products b ON b.id=y.product_id GROUP BY a.id,b.id ORDER BY n DESC LIMIT 1"
+ }
+]
