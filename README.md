@@ -41,6 +41,8 @@ The second layer doesn't trust the first. Both are tested separately.
 Needs Python 3.12+, [uv](https://docs.astral.sh/uv/) and an OpenAI API key.
 
 ```powershell
+git clone https://github.com/dheerajshetty5010/text-to-sql-guardrails.git
+cd text-to-sql-guardrails
 uv sync
 copy .env.example .env    # then add your key
 uv run python agent.py "Who are the top 3 customers by revenue?"
@@ -61,3 +63,7 @@ The sample shop database is created on first use.
 
 [Requirements](docs/PRD.md) · [Complete flow](docs/FLOW.md) · [Testing](docs/TESTING.md) ·
 [Roadmap](docs/ROADMAP.md) · [Instructions for AI coding tools](AGENTS.md)
+
+## License
+
+[MIT](LICENSE)

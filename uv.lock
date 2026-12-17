@@ -409,7 +409,7 @@ wheels = [
 ]
 
 [[package]]
-name = "text-to-sql-agent"
+name = "text-to-sql-guardrails"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
